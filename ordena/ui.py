@@ -1,17 +1,18 @@
 """Qt Widgets desktop interface. All filesystem work runs outside the GUI thread."""
 from pathlib import Path
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QComboBox, QFrame, QTableWidget, QTableWidgetItem,
     QHeaderView, QAbstractItemView, QFileDialog, QMessageBox, QProgressBar,
-    QDialog, QDialogButtonBox, QScrollArea, QTextEdit, QTextBrowser)
+    QDialog, QDialogButtonBox, QScrollArea, QTextEdit, QTextBrowser, QApplication)
 from .i18n import tr
 from .rules import Rule, validate
 from .settings import Settings
 from .journal import Journal
 from .workers import Task
-from .theme import STYLE, ASSETS, ACCENT, MUTED, configure_app
+from .theme import ASSETS, colors, asset, stylesheet, configure_app
+from .glass import AmbientCanvas
 from .controls import FileDelegate, CategoryCheckBox
 
 
@@ -66,10 +67,10 @@ class HelpDialog(QDialog):
         layout.setContentsMargins(22, 20, 22, 20)
         self.browser = QTextBrowser()
         self.browser.setOpenExternalLinks(False)
+        c = colors(parent.settings.appearance if parent else 'dark')
         self.browser.document().setDefaultStyleSheet(
-            'body {color:#243b63; font-family:Segoe UI; font-size:11pt;}'
-            'h2,h3 {color:#243b63;} p {line-height:1.5;}'
-            'code {color:#243b63;} td {padding:7px;}')
+            f'body {{color:{c["text"]}; font-family:Barlow; font-size:11pt;}}'
+            f'h2,h3,code {{color:{c["text"]};}} p {{line-height:1.5;}} td {{padding:7px;}}')
         self.browser.setHtml(tr('help_body', language))
         layout.addWidget(self.browser)
         buttons = QDialogButtonBox()
@@ -81,79 +82,74 @@ class HelpDialog(QDialog):
 class Window(QMainWindow):
     def __init__(self, data_dir):
         super().__init__()
-        configure_app()
         self.setWindowIcon(QIcon(str(ASSETS / "app.ico")))
         self.settings = Settings(data_dir)
         self.journal_path = Path(data_dir) / 'history.sqlite3'
         self.plan, self.task, self.mode = None, None, None
         self.category_checks = []
         self.setWindowTitle('Ordena')
-        self.resize(1240, 820); self.setMinimumSize(940, 650)
+        self.resize(1380, 860); self.setMinimumSize(1000, 700)
         self.setAcceptDrops(True)
-        self.setStyleSheet(STYLE)
-        content = QWidget(); self.setCentralWidget(content)
-        layout = QVBoxLayout(content); layout.setContentsMargins(30, 22, 30, 22); layout.setSpacing(14)
-        header = QHBoxLayout()
-        left_balance = QWidget(); left_balance.setFixedWidth(186)
-        header.addWidget(left_balance)
+        content = AmbientCanvas(); self.setCentralWidget(content)
+        outer = QHBoxLayout(content); outer.setContentsMargins(22, 22, 22, 22); outer.setSpacing(18)
+        rail = QFrame(); rail.setObjectName('rail'); rail.setFixedWidth(216)
+        self.sidebar = QVBoxLayout(rail); self.sidebar.setContentsMargins(16, 24, 16, 20); self.sidebar.setSpacing(12)
+        rail_icon = QLabel(); rail_icon.setPixmap(self.windowIcon().pixmap(42,42)); self.sidebar.addWidget(rail_icon)
+        self.workspace_title = QLabel(); self.workspace_title.setObjectName('railBrand'); self.sidebar.addWidget(self.workspace_title)
+        self.workspace_note = QLabel(); self.workspace_note.setObjectName('railNote'); self.workspace_note.setWordWrap(True); self.sidebar.addWidget(self.workspace_note)
+        self.sidebar.addSpacing(20)
+        self.category_title = QLabel(); self.category_title.setObjectName('sectionTitle'); self.sidebar.addWidget(self.category_title)
+        self.check_container = QWidget(); self.check_layout = QVBoxLayout(self.check_container)
+        self.check_layout.setContentsMargins(0,0,0,0); self.check_layout.setSpacing(6)
+        category_scroll = QScrollArea(); category_scroll.setWidgetResizable(True); category_scroll.setWidget(self.check_container)
+        self.sidebar.addWidget(category_scroll, 1)
+        self.edit = QPushButton(); self.edit.clicked.connect(self.edit_rules); self.sidebar.addWidget(self.edit)
+        self.offline = QLabel(); self.offline.setObjectName('railNote'); self.offline.setWordWrap(True); self.sidebar.addWidget(self.offline)
+        outer.addWidget(rail)
+        self.shell = QFrame(); self.shell.setObjectName('shell'); outer.addWidget(self.shell,1)
+        layout = QVBoxLayout(self.shell); layout.setContentsMargins(26,24,26,22); layout.setSpacing(16)
+        header = QHBoxLayout(); header.setSpacing(16)
         title = QWidget(); title_layout = QVBoxLayout(title)
-        title_layout.setContentsMargins(0, 0, 0, 0); title_layout.setSpacing(0)
-        self.brand = QLabel('ordena.'); self.brand.setObjectName('brand'); self.brand.setAlignment(Qt.AlignCenter)
-        self.tagline = QLabel(); self.tagline.setObjectName('subtitle'); self.tagline.setAlignment(Qt.AlignCenter)
-        self.tagline.setWordWrap(True)
-        title_layout.addWidget(self.brand); title_layout.addWidget(self.tagline)
-        header.addWidget(title, 1)
-        controls = QWidget(); controls.setFixedWidth(186)
-        control_layout = QHBoxLayout(controls); control_layout.setContentsMargins(0, 0, 0, 0)
-        control_layout.setSpacing(10)
-        self.language = QComboBox(); self.language.addItems(['English', 'Español'])
-        self.language.setFixedSize(140, 36)
-        self.language.setCurrentIndex(self.settings.language == 'es')
-        self.language.currentIndexChanged.connect(self.change_language)
-        control_layout.addWidget(self.language)
-        self.help_button = QPushButton('?'); self.help_button.setObjectName('help'); self.help_button.setFixedSize(36, 36)
-        self.help_button.clicked.connect(self.show_help); control_layout.addWidget(self.help_button)
-        header.addWidget(controls, 0, Qt.AlignTop)
-        layout.addLayout(header)
+        title_layout.setContentsMargins(0,0,0,0); title_layout.setSpacing(1)
+        self.brand = QLabel('ordena.'); self.brand.setObjectName('brand')
+        self.tagline = QLabel(); self.tagline.setObjectName('subtitle'); self.tagline.setWordWrap(True)
+        title_layout.addWidget(self.brand); title_layout.addWidget(self.tagline); header.addWidget(title,1)
+        self.theme_button = QPushButton(); self.theme_button.setObjectName('themeToggle'); self.theme_button.setFixedSize(38,38)
+        self.theme_button.clicked.connect(self.toggle_theme); header.addWidget(self.theme_button,0,Qt.AlignTop)
+        self.language = QComboBox(); self.language.addItems(['English','Español']); self.language.setFixedSize(128,38)
+        self.language.setCurrentIndex(self.settings.language=='es'); self.language.currentIndexChanged.connect(self.change_language)
+        header.addWidget(self.language,0,Qt.AlignTop)
+        self.help_button = QPushButton('?'); self.help_button.setObjectName('help'); self.help_button.setFixedSize(38,38)
+        self.help_button.clicked.connect(self.show_help); header.addWidget(self.help_button,0,Qt.AlignTop); layout.addLayout(header)
         self.path_label = QLabel(); self.path_label.setObjectName('path'); self.path_label.setWordWrap(True); self.path_label.setTextFormat(Qt.PlainText)
         self.path_label.setTextInteractionFlags(Qt.TextSelectableByMouse); layout.addWidget(self.path_label)
-        actions = QHBoxLayout()
+        actions = QHBoxLayout(); actions.setSpacing(10)
         self.choose = QPushButton(); self.choose.clicked.connect(self.pick_folder); actions.addWidget(self.choose)
         self.refresh = QPushButton(); self.refresh.clicked.connect(self.scan); actions.addWidget(self.refresh)
-        actions.addStretch()
-        self.edit = QPushButton(); self.edit.clicked.connect(self.edit_rules); actions.addWidget(self.edit)
-        layout.addLayout(actions)
+        actions.addStretch(); layout.addLayout(actions)
         self.summary = QLabel(); self.summary.setObjectName('summary'); layout.addWidget(self.summary)
-        middle = QHBoxLayout()
-        sidebar = QWidget(); sidebar.setFixedWidth(205); self.sidebar = QVBoxLayout(sidebar); self.sidebar.setContentsMargins(0, 0, 12, 0)
-        self.category_title = QLabel(); self.category_title.setObjectName('eyebrow'); self.sidebar.addWidget(self.category_title)
-        self.check_container = QWidget(); self.check_layout = QVBoxLayout(self.check_container); self.check_layout.setContentsMargins(0, 0, 0, 0)
-        self.sidebar.addWidget(self.check_container); self.sidebar.addStretch()
-        self.offline = QLabel(); self.offline.setObjectName('eyebrow'); self.offline.setWordWrap(True); self.sidebar.addWidget(self.offline)
-        middle.addWidget(sidebar)
-        preview_layout = QVBoxLayout()
-        self.preview_title = QLabel(); self.preview_title.setObjectName('eyebrow'); preview_layout.addWidget(self.preview_title)
-        self.table = QTableWidget(0, 6); self.table.setAlternatingRowColors(True)
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.setSelectionMode(QAbstractItemView.NoSelection)
-        self.table.setItemDelegate(FileDelegate(self.table))
-        self.table.setMouseTracking(True)
-        self.table.cellEntered.connect(self.preview_hover)
-        self.table.verticalHeader().hide(); self.table.setWordWrap(False)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
-        self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.setColumnWidth(0, 180); self.table.setColumnWidth(1, 55); self.table.setColumnWidth(2, 80)
-        self.table.setColumnWidth(3, 150); self.table.setColumnWidth(4, 230)
-        self.table.itemChanged.connect(self.item_changed)
-        preview_layout.addWidget(self.table); middle.addLayout(preview_layout, 1); layout.addLayout(middle, 1)
+        self.preview_title = QLabel(); self.preview_title.setObjectName('sectionTitle'); layout.addWidget(self.preview_title)
+        self.table = QTableWidget(0,6); self.table.setAlternatingRowColors(True); self.table.setShowGrid(False)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.setSelectionMode(QAbstractItemView.NoSelection)
+        self.table.setItemDelegate(FileDelegate(self.table)); self.table.setMouseTracking(True); self.table.cellEntered.connect(self.preview_hover)
+        self.table.verticalHeader().hide(); self.table.verticalHeader().setDefaultSectionSize(42); self.table.setWordWrap(False)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive); self.table.horizontalHeader().setStretchLastSection(True)
+        for col,width in enumerate([190,65,80,155,210]): self.table.setColumnWidth(col,width)
+        self.table.itemChanged.connect(self.item_changed); layout.addWidget(self.table,1)
+        self.empty_state = QWidget(self.table.viewport()); self.empty_state.setAttribute(Qt.WA_TransparentForMouseEvents)
+        empty_layout = QVBoxLayout(self.empty_state); empty_layout.setContentsMargins(24,16,24,16); empty_layout.setAlignment(Qt.AlignCenter)
+        self.empty_icon = QLabel(); self.empty_icon.setAlignment(Qt.AlignCenter); empty_layout.addWidget(self.empty_icon)
+        self.empty_title = QLabel(); self.empty_title.setObjectName('emptyTitle'); self.empty_title.setAlignment(Qt.AlignCenter); empty_layout.addWidget(self.empty_title)
+        self.empty_body = QLabel(); self.empty_body.setObjectName('emptyBody'); self.empty_body.setWordWrap(True); self.empty_body.setAlignment(Qt.AlignCenter); empty_layout.addWidget(self.empty_body)
         self.progress = QProgressBar(); self.progress.setTextVisible(False); self.progress.setValue(0); layout.addWidget(self.progress)
-        self.status = QLabel(); self.status.setWordWrap(True); self.status.setTextFormat(Qt.PlainText); layout.addWidget(self.status)
+        self.status = QLabel(); self.status.setObjectName('status'); self.status.setWordWrap(True); self.status.setTextFormat(Qt.PlainText); layout.addWidget(self.status)
         self.details = QTextEdit(); self.details.setReadOnly(True); self.details.setMaximumHeight(100); self.details.hide(); layout.addWidget(self.details)
-        footer = QHBoxLayout()
+        footer = QHBoxLayout(); footer.setSpacing(10)
         self.undo_button = QPushButton(); self.undo_button.clicked.connect(self.undo); footer.addWidget(self.undo_button); footer.addStretch()
         self.cancel = QPushButton(); self.cancel.clicked.connect(self.cancel_task); footer.addWidget(self.cancel)
         self.organize = QPushButton(); self.organize.setObjectName('primary'); self.organize.clicked.connect(self.organize_files); footer.addWidget(self.organize)
         layout.addLayout(footer)
+        self.apply_theme()
         self.retranslate(); self.set_busy(False)
     def t(self, key, **values):
         return tr(key, self.settings.language, **values)
@@ -168,7 +164,47 @@ class Window(QMainWindow):
         self.help_button.setToolTip(self.t('help_title'))
         self.help_button.setAccessibleName(self.t('help_title'))
         self.language.setAccessibleName(self.t('language'))
+        self.workspace_title.setText(self.t('workspace'))
+        self.workspace_note.setText(self.t('workspace_note'))
+        self.update_theme_label()
         self.render()
+    def update_theme_label(self):
+        text = self.t('switch_light' if self.settings.appearance == 'dark' else 'switch_dark')
+        self.theme_button.setToolTip(text); self.theme_button.setAccessibleName(text)
+
+    def apply_theme(self):
+        mode = self.settings.appearance; configure_app(mode)
+        self.setStyleSheet(stylesheet(mode)); self.centralWidget().appearance = mode; self.centralWidget().update()
+        for button,name in [(self.theme_button,'sun.svg' if mode=='dark' else 'moon.svg'),
+                (self.choose,'folder.svg'),(self.refresh,'refresh.svg'),(self.edit,'rules.svg'),
+                (self.undo_button,'undo.svg')]:
+            button.setIcon(QIcon(str(asset(name,mode)))); button.setIconSize(QSize(17,17))
+        self.empty_icon.setPixmap(QIcon(str(asset('folder.svg',mode))).pixmap(48,48))
+        self.language.view().setPalette(QApplication.instance().palette())
+        self.update_theme_label()
+        if self.plan:
+            for row,entry in enumerate(self.plan.entries):
+                item=self.table.item(row,5)
+                if item: item.setForeground(QColor(colors(mode)['text' if entry.selected else 'muted']))
+        self.table.viewport().update()
+
+    def toggle_theme(self):
+        self.settings.appearance = 'light' if self.settings.appearance == 'dark' else 'dark'
+        self.apply_theme(); self.save_settings()
+
+    def update_empty_state(self):
+        if not hasattr(self,'empty_state'): return
+        visible = self.task is None and self.table.rowCount() == 0
+        self.empty_state.setVisible(visible)
+        if visible:
+            self.empty_title.setText(self.t('empty_folder' if self.plan is not None else 'empty_title'))
+            self.empty_body.setText(self.t('empty_folder_body' if self.plan is not None else 'empty_body'))
+            self.empty_state.setGeometry(self.table.viewport().rect()); self.empty_state.raise_()
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        self.update_empty_state()
+
     def change_language(self, index):
         self.settings.language = 'es' if index else 'en'
         self.save_settings(); self.retranslate()
@@ -181,6 +217,7 @@ class Window(QMainWindow):
         for widget in (self.choose, self.refresh, self.edit, self.language, self.table, self.check_container):
             widget.setEnabled(not busy)
         self.refresh.setEnabled(not busy and bool(self.settings.folder))
+        self.update_empty_state()
         self.organize.setEnabled(not busy and self.plan is not None and not self.plan.cancelled and any(e.selected for e in self.plan.entries))
         self.cancel.setEnabled(busy)
         available = False
@@ -258,12 +295,13 @@ class Window(QMainWindow):
                     item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
                     item.setCheckState(Qt.Checked if entry.selected else Qt.Unchecked)
                 if column == 5:
-                    item.setForeground(QColor(ACCENT if entry.selected else MUTED))
+                    item.setForeground(QColor(colors(self.settings.appearance)['text' if entry.selected else 'muted']))
                 self.table.setItem(row, column, item)
         self.table.blockSignals(False)
         self.summary.setText(self.t('summary', count=len(entries), size=size_text(sum(e.size for e in entries)), selected=sum(e.selected for e in entries)))
         while self.check_layout.count():
-            self.check_layout.takeAt(0).widget().deleteLater()
+            old = self.check_layout.takeAt(0).widget()
+            if old: old.hide(); old.deleteLater()
         self.category_checks.clear()
         for rule in self.settings.rules:
             category_entries = [e for e in entries if e.category == rule.name and e.identity]
@@ -278,6 +316,8 @@ class Window(QMainWindow):
             check.setEnabled(count > 0)
             check.stateChanged.connect(lambda state, name=rule.name: self.toggle_category(name, state))
             self.check_layout.addWidget(check); self.category_checks.append(check)
+        self.check_layout.addStretch()
+        self.update_empty_state()
     def preview_hover(self, row, column):
         item = self.table.item(row, column)
         enabled = item is not None and bool(item.flags() & Qt.ItemIsUserCheckable)
@@ -295,7 +335,7 @@ class Window(QMainWindow):
                     state = self.table.item(row, 5)
                     state.setText(self.t(entry.status if entry.selected else 'excluded'))
                     state.setToolTip(state.text())
-                    state.setForeground(QColor(ACCENT if entry.selected else MUTED))
+                    state.setForeground(QColor(colors(self.settings.appearance)['text' if entry.selected else 'muted']))
         finally:
             self.table.blockSignals(False)
         entries = self.plan.entries

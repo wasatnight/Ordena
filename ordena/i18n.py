@@ -2,6 +2,14 @@
 from .help_content import ENGLISH_HELP, SPANISH_HELP
 
 TEXT = {
+ 'workspace': ('Your workspace', 'Tu espacio'),
+ 'workspace_note': ('Choose what moves. Keep control.', 'Elige qué mover. Mantén el control.'),
+ 'switch_light': ('Switch to light theme', 'Cambiar a tema claro'),
+ 'switch_dark': ('Switch to dark theme', 'Cambiar a tema oscuro'),
+ 'empty_title': ('A place for every file', 'Un lugar para cada archivo'),
+ 'empty_body': ('Choose a folder or drop it here. Preview every destination before organizing.', 'Selecciona una carpeta o arrástrala aquí. Revisa cada destino antes de organizar.'),
+ 'empty_folder': ('Nothing to organize here', 'Nada que organizar aquí'),
+ 'empty_folder_body': ('This folder has no files at its first level. Choose another folder to continue.', 'Esta carpeta no contiene archivos en su primer nivel. Selecciona otra para continuar.'),
  'tagline': ('Your folders, organized', 'Tus carpetas ordenadas'),
  'choose': ('Choose folder', 'Seleccionar carpeta'),
  'drop': ('Choose a folder or drop one here', 'Selecciona una carpeta o arrástrala aquí'),
@@ -11,7 +19,7 @@ TEXT = {
  'organize': ('Organize', 'Organizar'),
  'undo': ('Undo last organization', 'Deshacer última organización'),
  'cancel': ('Cancel', 'Cancelar'),
- 'categories': ('CATEGORIES', 'CATEGORÍAS'),
+ 'categories': ('Categories', 'Categorías'),
  'preview': ('Movement preview', 'Vista previa de movimientos'),
  'file': ('File name', 'Nombre del archivo'),
  'type': ('Type', 'Tipo'),
@@ -63,7 +71,7 @@ TEXT = {
  'Images': ('Images', 'Imágenes'), 'Documents': ('Documents', 'Documentos'),
  'Videos': ('Videos', 'Videos'), 'Audio': ('Audio', 'Audio'),
  'Archives': ('Archives', 'Comprimidos'), 'Installers': ('Installers', 'Instaladores'),
- 'offline': ('LOCAL & OFFLINE  /  v1.1.1', 'LOCAL Y SIN INTERNET  /  v1.1.1'),
+ 'offline': ('LOCAL & OFFLINE  /  v1.3.0', 'LOCAL Y SIN INTERNET  /  v1.3.0'),
  'rule_hint': ('Names below are the actual destination folder names. Changing the interface language does not rename folders.', 'Estos son los nombres reales de las carpetas de destino. Cambiar el idioma de la interfaz no renombra carpetas.'),
 }
 
@@ -76,5 +84,7 @@ TEXT.update({
 
 
 def tr(key, language='en', **values):
-    pair = TEXT.get(key, (key, key))
+    if key not in TEXT:
+        return key
+    pair = TEXT[key]
     return pair[language == 'es'].format(**values)

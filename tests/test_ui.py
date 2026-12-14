@@ -144,10 +144,11 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(check.checkState(), Qt.Unchecked)
         self.assertFalse(any(e.selected for e in self.window.plan.entries if e.category == 'Documents'))
         self.assertIs(check, next(c for c in self.window.category_checks if c.toolTip() == 'Documents'))
-    def test_header_is_centered_with_matching_subtitle_font(self):
+    def test_header_is_aligned_with_matching_subtitle_font(self):
         brand = self.window.brand; subtitle = self.window.tagline
-        center = brand.mapTo(self.window, brand.rect().center()).x()
-        self.assertLessEqual(abs(center - self.window.rect().center().x()), 2)
+        self.assertEqual(brand.mapTo(self.window, QPoint(0, 0)).x(),
+                         subtitle.mapTo(self.window, QPoint(0, 0)).x())
+        self.assertGreater(brand.mapTo(self.window, QPoint(0, 0)).x(), 240)
         self.assertGreaterEqual(subtitle.mapTo(self.window, QPoint(0, 0)).y(), brand.mapTo(self.window, QPoint(0, brand.height())).y())
         self.assertEqual(brand.font().family(), subtitle.font().family())
         self.assertEqual(brand.font().weight(), subtitle.font().weight())
@@ -171,7 +172,7 @@ class InterfaceTests(unittest.TestCase):
         self.assertTrue({16, 32, 48, 256}.issubset(sizes))
         self.assertFalse(self.window.windowIcon().pixmap(32, 32).isNull())
 
-    def test_language_popup_click_changes_language_with_blush_selection(self):
+    def test_language_popup_click_changes_language_with_glass_selection(self):
         from PySide6.QtGui import QPalette
         from ordena.theme import SELECTION
         combo = self.window.language

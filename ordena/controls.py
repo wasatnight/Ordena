@@ -3,7 +3,7 @@ from PySide6.QtCore import QEvent, Qt, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QCheckBox, QStyledItemDelegate, QStyleOptionViewItem,
     QStyle, QApplication)
-from .theme import ASSETS
+from .theme import ASSETS, asset
 
 
 class CategoryCheckBox(QCheckBox):
@@ -22,6 +22,12 @@ class FileDelegate(QStyledItemDelegate):
         self.off_icon = QIcon(str(ASSETS / 'check-off.svg'))
 
     def paint(self, painter, option, index):
+        window = self.parent().window()
+        mode = window.settings.appearance if hasattr(window, 'settings') else 'dark'
+        if getattr(self, '_appearance', None) != mode:
+            self.on_icon = QIcon(str(asset('check-on.svg', mode)))
+            self.off_icon = QIcon(str(asset('check-off.svg', mode)))
+            self._appearance = mode
         opt = QStyleOptionViewItem(option)
         self.initStyleOption(opt, index)
         opt.state &= ~QStyle.State_HasFocus

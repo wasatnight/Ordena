@@ -7,3 +7,6 @@ dist/
 *.sqlite3*
 settings.json
 *.lock
+
+.impeccable/
+.codex/

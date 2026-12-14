@@ -1,3 +1,17 @@
+# 1.3.0 — 2026-12-14
+
+- Adopt StreamVox Violeta Líquida: black/graphite, violet ambient light, pink actions, Barlow and Barlow Condensed.
+- Preserve English/Spanish, dark/light preferences, native selection and safe file operations.
+- Add a bilingual GitHub Pages presentation with real screenshots and versioned Windows downloads.
+- Refresh both README files, screenshots and font notices; test packaged fonts at startup.
+
+# 1.2.0 — 2026-11-28
+
+- Adopt API Sentinel smoke-glass amber/violet materials and warm frost light theme.
+- Add persistent bilingual dark/light control, bundled condensed display face and theme-aware icons.
+- Move category controls into a dedicated rail and enlarge the movement preview.
+- Add clear empty states, theme migration/selection regression coverage, and safe literal error text with braces.
+
 # Changelog
 
 ## 1.1.1 — 2026-10-23

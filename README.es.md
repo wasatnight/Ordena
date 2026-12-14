@@ -1,30 +1,67 @@
-# Ordena 1.1.1 — Español
+# Ordena
 
-Aplicación gratuita de escritorio para Windows que organiza una carpeta local. **Se abre inicialmente en inglés. Selecciona Español arriba a la derecha para traducir la interfaz.** Recuerda idioma, reglas y última carpeta seleccionada.
+**Tus carpetas ordenadas.** Aplicación de escritorio para Windows que permite revisar y organizar archivos localmente, con interfaz en inglés y español.
 
-## Abrir
+[Visitar la web](https://wasatnight.github.io/Ordena/) · [Descargar Windows v1.3.0](https://github.com/wasatnight/Ordena/releases/download/v1.3.0/Ordena-1.3.0-Windows-portable.zip) · [English](README.md)
 
-Extrae todo el ZIP portable y abre `Ordena/Ordena.exe`. Conserva `_internal` junto al ejecutable. No requiere Python ni permisos de administrador. Esta primera compilación no está firmada y falta probarla en un Windows limpio.
+![Ordena 1.3.0 en español, tema oscuro](assets/ordena-dark-es.png)
 
-## Usar
+## Violeta Líquida — v1.3.0
 
-1. Selecciona una carpeta o arrástrala a la ventana.
-2. Revisa archivos, tamaños, destinos y estados de la vista previa.
-3. Desmarca archivos o categorías. Usa **Editar categorías** para cambiar nombres y extensiones.
-4. Pulsa **Organizar** y confirma la carpeta y cantidad.
-5. Revisa el resumen; **Deshacer última organización** funciona incluso después de cerrar y volver a abrir.
+Ordena adopta el lenguaje visual de StreamVox: superficies negras y grafito, luz violeta suave, acciones rosas, textos Barlow y titulares Barlow Condensed. El tema oscuro sigue al estudio de StreamVox y conserva una variante clara complementaria mediante el botón sol/luna. El idioma y la apariencia se guardan entre sesiones.
 
-Solo analiza archivos del primer nivel. No recorre subcarpetas. Deja los archivos sin categoría en su ubicación. El idioma de la interfaz no cambia los nombres físicos de las carpetas; para destinos como «Imágenes» o «Documentos», edita sus nombres en las reglas.
+GitHub Pages aloja la presentación y las descargas. La organización de archivos sucede en la app de Windows, localmente.
 
-No sobrescribe archivos. Los nombres repetidos se resuelven en la vista previa. Si aparece una nueva colisión, el movimiento se omite y debes actualizar la vista previa. Omite ocultos, archivos de sistema, enlaces, accesos directos y descargas incompletas. Rechaza raíces de unidad y carpetas protegidas. La clasificación usa solo extensiones; las sumas SHA-256 leen bytes para detectar cambios, sin interpretar ni ejecutar su contenido.
+## Revisa, selecciona y organiza
 
-Cancelar detiene los siguientes movimientos cuando termina la comprobación del archivo actual. El registro de los movimientos completados queda disponible para deshacer. La restauración verifica la identidad y contenido del archivo; si la ubicación original está ocupada o el archivo cambió, lo deja intacto e informa el conflicto. Puedes reintentar. Solo elimina carpetas vacías creadas por esa operación.
+1. Selecciona una carpeta o arrástrala a la aplicación.
+2. Revisa nombres, tamaños, categorías, destinos y nombres propuestos para evitar conflictos.
+3. Incluye o excluye archivos o categorías completas. Personaliza los nombres de las categorías y sus extensiones.
+4. Pulsa **Organizar** y confirma los movimientos seleccionados.
+5. Usa **Deshacer última organización** para restaurar la última operación recuperable, incluso después de reiniciar.
 
-Preferencias y registro se guardan bajo Local AppData, en la ubicación por usuario de Qt `IvanSolano/Ordena`. No borres el historial si aún necesitas deshacer. No usa internet durante su funcionamiento.
+Solo se consideran los archivos del primer nivel. Las subcarpetas existentes se conservan. Cambiar el idioma de la interfaz nunca renombra las carpetas físicas de destino.
 
-## Desarrollo en Windows / VS Code
+## Protecciones
 
-Instala Python 3.12 de 64 bits y abre PowerShell en esta carpeta:
+- La vista previa no mueve archivos ni crea carpetas.
+- No se sobrescriben archivos existentes. Los nombres alternativos se revisan antes de mover; los conflictos que aparecen después se omiten.
+- Se omiten descargas incompletas, archivos ocultos/de sistema/protegidos, bloqueados o modificados, y enlaces no admitidos.
+- La clasificación utiliza extensiones. No se decodifica, abre ni ejecuta el contenido; SHA-256 comprueba cambios.
+- Los movimientos verifican identificadores del sistema de archivos con handles de Windows. SQLite registra la intención antes de mover.
+- Cancelar se detiene de forma segura antes del siguiente archivo. Deshacer comprueba identidad, metadatos y hash antes de restaurar, sin sobrescribir una ubicación original ocupada.
+
+## Capturas
+
+Todas las capturas muestran la aplicación Qt real con archivos sintéticos y rutas de ejemplo.
+
+<details><summary>Tema claro</summary>
+
+![Ordena con tema claro](assets/ordena-light-es.png)
+
+</details>
+
+<details><summary>Ayuda integrada</summary>
+
+![Ayuda en español con ejemplos](assets/help-dark-es.png)
+
+</details>
+
+<details><summary>Categorías editables</summary>
+
+![Editor de categorías](assets/rules-dark-es.png)
+
+</details>
+
+## Ejecutar en Windows
+
+Descarga el ZIP portable de la versión, extrae **toda** la carpeta `Ordena` y abre `Ordena.exe`. Conserva `_internal` junto al ejecutable. No necesitas instalar Python ni utilizar una terminal. Esta compilación no está firmada y no se presenta como certificada en un Windows limpio.
+
+Las preferencias y el historial de deshacer se guardan en el directorio de datos de la aplicación Qt para el usuario (`IvanSolano/Ordena`). `ORDENA_DATA_DIR` permite aislar los datos de prueba. Conserva el historial si todavía necesitas deshacer.
+
+## Desarrollo y pruebas
+
+La implementación de seguridad del sistema de archivos requiere Windows y Python 3.12 x64.
 
 ```powershell
 .\setup.ps1
@@ -33,22 +70,12 @@ Instala Python 3.12 de 64 bits y abre PowerShell en esta carpeta:
 .\build.ps1
 ```
 
-Selecciona `.venv` como intérprete en VS Code. `build.ps1` genera `dist/Ordena/Ordena.exe`; distribuye la carpeta completa. Puedes pasar `-Python RUTA_AL_PYTHON_DEL_ENTORNO` al script de compilación.
+El flujo de Windows prueba motor e interfaz, compila la app portable, verifica su icono y comprueba arranque, versión, fuentes y recursos sin Python en PATH. Las pruebas utilizan archivos sintéticos desechables. Consulta el [alcance y resultados](VALIDATION-1.3.0.md).
 
-Consulta [VALIDATION.md](VALIDATION.md) para conocer pruebas y limitaciones, [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) para continuar el proyecto y [README.md](README.md) para los detalles técnicos. No se probaron carpetas personales. Quedan fuera de esta versión vigilancia automática, inicio con Windows, recursión, IA, eliminación de duplicados, nube y donaciones. Instalador, firma de editor y prueba en otro Windows están pendientes.
+## Sitio web
 
-Referencia de la versión 1.0: **35 pruebas aprobadas, compilación y arranque del ejecutable sin Python en PATH**. [Ver ejecución en Windows](https://github.com/wasatnight/Ordena/actions/runs/39929305957). El portable entregado proviene de esa compilación.
+`docs/` contiene la página bilingüe de GitHub Pages con fuentes locales y capturas reales. No tiene backend ni accede a los archivos de sus visitantes. GitHub Pages sirve `main:/docs`.
 
+## Software de terceros
 
-## Novedades de esta versión
-
-Icono original en ventana, barra de tareas y ejecutable; acento rosa casi blanco; nombre centrado con subtítulo debajo; casillas visibles y estables; menú de idioma con contraste uniforme. Ya no se resalta toda una fila al pulsarla. Pulsa la casilla o el nombre para incluir/excluir; también puedes usar Espacio. No se reconstruye la tabla en cada clic y conserva el desplazamiento. Un guion en una categoría significa selección parcial.
-
-Las instrucciones se encuentran en el botón **?**, con pasos y ejemplos en el idioma elegido. El icono incluye nueve tamaños de Windows (16 a 256 px); sus fuentes están en `ordena/assets/` y se pueden regenerar con `python tools/generate_icons.py`.
-
-Esta versión incorpora nueve pruebas de regresión de interfaz: 44 pruebas en total. Consulta [VALIDATION.md](VALIDATION.md) y las [ejecuciones de Windows](https://github.com/wasatnight/Ordena/actions) para los resultados de la versión actual.
-
-
-## Ajuste visual 1.1.1
-
-Toda la interfaz tiene fondos rosa claro y letras azules, incluidos tabla, menús, editor de categorías y ayuda. El subtítulo centrado dice «Tus carpetas ordenadas» en español y «Your folders, organized» en inglés. Se conservan distribución, icono, selecciones estables y ayuda.
+Python, PySide6/Qt y las fuentes conservan sus licencias. Barlow y Barlow Condensed utilizan SIL Open Font License y sus avisos están incluidos en `third-party-licenses/`. Consulta [TERCEROS.md](TERCEROS.md). Se conserva el icono original de Ordena.

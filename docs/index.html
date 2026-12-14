@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ordena — Your folders, organized</title>
+<meta name="description" content="A local Windows file organizer. Preview destinations, choose what moves, and undo the last organization. Available in English and Spanish.">
+<meta name="theme-color" content="#0b0a0e"><link rel="icon" href="assets/app-icon.png">
+<meta property="og:title" content="Ordena — Your folders, organized"><meta property="og:description" content="Preview. Choose. Organize. A bilingual Windows app that keeps you in control of your files."><meta property="og:image" content="https://wasatnight.github.io/Ordena/assets/ordena-dark-en.png">
+<link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="topbar">
+<a class="brand" href="#" aria-label="Ordena home"><img src="assets/app-icon.png" width="34" height="34" alt=""><span>ordena.</span></a>
+<nav aria-label="Main navigation"><a href="#workflow" data-i18n="navHow">How it works</a><a href="https://github.com/wasatnight/Ordena">GitHub <span aria-hidden="true">↗</span></a><button id="language" type="button" aria-label="Cambiar a español">ES</button></nav>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div class="liquid" aria-hidden="true"></div>
+<h1 id="hero-title"><span data-i18n="headline1">Your files.</span><br><em data-i18n="headline2">A little more order.</em></h1>
+<p class="intro" data-i18n="intro">A folder full of everything. A clear plan for every file. See where it goes, choose what moves, and organize with confidence.</p>
+<div class="hero-actions"><a class="button primary" href="https://github.com/wasatnight/Ordena/releases/download/v1.3.0/Ordena-1.3.0-Windows-portable.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-i18n="download">Download for Windows</span></a><a class="button secondary" href="#preview" data-i18n="see">See it in action</a></div>
+<p class="release-note" data-i18n="release">v1.3.0 · Portable Windows app · English + Español</p>
+</section>
+<section class="preview" id="preview" aria-labelledby="preview-title">
+<div class="preview-bar"><h2 id="preview-title" data-i18n="previewTitle">Clarity before the first move.</h2><div class="theme-tabs" role="group" aria-label="Screenshot appearance"><button type="button" data-theme="dark" aria-pressed="true" data-i18n="dark">Dark</button><button type="button" data-theme="light" aria-pressed="false" data-i18n="light">Light</button></div></div>
+<figure><a id="screenshot-link" href="assets/ordena-dark-en.png"><img id="app-preview" src="assets/ordena-dark-en.png" width="1380" height="860" alt="Ordena showing sample files, category checkboxes and proposed destinations"></a><figcaption data-i18n="sampleNote">Actual app interface with sample files. Click the image to view it at full size.</figcaption></figure>
+</section>
+<section class="workflow" id="workflow" aria-labelledby="workflow-title">
+<div class="section-heading"><h2 id="workflow-title" data-i18n="workflowTitle">From a mixed folder<br>to a reviewed plan.</h2><p data-i18n="workflowIntro">Organizing is a deliberate action. Your files stay where they are until you confirm.</p></div>
+<ol>
+<li><div><h3 data-i18n="step1">Choose a folder.</h3><p data-i18n="step1Body">Browse or drag in a folder. Ordena previews the files directly inside it and leaves existing subfolders intact.</p></div></li>
+<li><div><h3 data-i18n="step2">Make the plan yours.</h3><p data-i18n="step2Body">Review destinations, include or exclude individual files and categories, and customize folder names and extensions.</p></div></li>
+<li><div><h3 data-i18n="step3">Organize. Or undo.</h3><p data-i18n="step3Body">Confirm the selected moves. Existing files are never overwritten, and the last recoverable organization can be undone, even after restarting.</p></div></li>
+</ol>
+</section>
+<section class="details-section" aria-labelledby="details-title"><h2 id="details-title" data-i18n="detailsTitle">Simple controls. Thoughtful safeguards.</h2>
+<details><summary data-i18n="helpTitle">Built-in help, with real examples</summary><p data-i18n="helpBody">The ? button explains previews, exclusions, duplicate names, cancellation and undo in English and Spanish.</p><img id="help-image" src="assets/help-dark-es.png" loading="lazy" width="740" height="660" alt="Built-in Spanish help with file organization examples"></details>
+<details><summary data-i18n="rulesTitle">Categories that match your folders</summary><p data-i18n="rulesBody">Edit category names and extensions. Changing the interface language never renames the physical destination folders.</p><img id="rules-image" src="assets/rules-dark-es.png" loading="lazy" width="720" height="440" alt="Category editor showing folder names and extensions"></details>
+<details><summary data-i18n="localTitle">Local processing, without an account</summary><p data-i18n="localBody">The desktop app processes files locally. Incomplete downloads, protected files and unsupported links are skipped. It classifies by extension; it does not open or execute your content. GitHub Pages hosts this presentation, not the file organizer.</p></details>
+<details><summary data-i18n="installTitle">How do I run it?</summary><p data-i18n="installBody">Download the portable ZIP, extract the entire Ordena folder, and open Ordena.exe. Keep the _internal folder beside it. No Python installation is needed. This Windows build is unsigned.</p></details>
+</section>
+<section class="closing"><h2 data-i18n="closing">Your next folder,<br>a little calmer.</h2><a class="button primary" href="https://github.com/wasatnight/Ordena/releases/download/v1.3.0/Ordena-1.3.0-Windows-portable.zip" data-i18n="download">Download for Windows</a><p><a href="https://github.com/wasatnight/Ordena/releases/tag/v1.3.0" data-i18n="notes">Release notes and source code</a></p></section>
+</main>
+<footer><a class="brand" href="#">ordena.</a><p data-i18n="footer">Built by Iván Solano · A local Windows utility</p><a href="https://github.com/wasatnight/Ordena" data-i18n="source">Explore the code ↗</a></footer>
+</body></html>

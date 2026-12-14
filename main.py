@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from PySide6.QtCore import QStandardPaths, QLockFile, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QFontDatabase
 from ordena import __version__
 from ordena.theme import ASSETS
 from ordena.ui import Window
@@ -27,10 +27,11 @@ def main():
     if '--smoke-test' in sys.argv:
         icons = ['app.ico', 'check-on.svg', 'check-off.svg', 'check-mixed.svg', 'chevron.svg']
         loaded = all(not QIcon(str(ASSETS / name)).pixmap(32, 32).isNull() for name in icons)
-        if not loaded or window.windowIcon().isNull():
+        fonts_loaded = all(name in QFontDatabase.families() for name in ('Barlow', 'Barlow Condensed'))
+        if not loaded or not fonts_loaded or window.windowIcon().isNull():
             raise RuntimeError('Packaged icon resources are missing')
         (directory / 'smoke.json').write_text(json.dumps({'version': __version__, 'icons_loaded': loaded,
-            'language': window.settings.language}), encoding='utf-8')
+            'language': window.settings.language, 'fonts_loaded': fonts_loaded}), encoding='utf-8')
         QTimer.singleShot(900, app.quit)
     result = app.exec(); lock.unlock()
     return result

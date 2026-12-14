@@ -12,3 +12,8 @@ The `third-party-licenses` directory contains the available installed wheel lice
 - https://pyinstaller.org/en/stable/license.html
 
 Ordena's own source license remains for the author to select, independently of dependency licenses.
+
+
+Barlow Semi Condensed 600 (Jeremy Tribby and contributors): SIL Open Font License 1.1. Converted from the same @fontsource WOFF used by API Sentinel to native TrueType for Qt, without changing outlines or names. License: third-party-licenses/Barlow-OFL.txt.
+
+Barlow Regular/Bold and Barlow Condensed Bold: Jeremy Tribby and contributors, SIL Open Font License 1.1. Native TTF sources: google/fonts (ofl/barlow and ofl/barlowcondensed). Website WOFF2 fonts match the owner-project StreamVox assets. Notices: third-party-licenses/Barlow-OFL.txt and BarlowCondensed-OFL.txt.
